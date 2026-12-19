@@ -58,31 +58,35 @@ describe("createCodexClient", () => {
     }
   });
 
-  test("rejects insecure remote base URLs", async () => {
+  test.each([
+    ["http://example.com", "Base URL must use HTTPS unless it is localhost"],
+    ["ftp://localhost", "Base URL must use HTTP or HTTPS"],
+    ["https://user:pass@example.com", "Base URL must not include credentials"],
+    [
+      "https://example.com?query=value",
+      "Base URL must not include a query string or fragment",
+    ],
+    [
+      "https://example.com#fragment",
+      "Base URL must not include a query string or fragment",
+    ],
+    [
+      "https://chatgpt.com/foo",
+      "ChatGPT base URL path must be /backend-api or omitted",
+    ],
+    [
+      "https://chatgpt.com/backend-api-v2",
+      "ChatGPT base URL path must be /backend-api or omitted",
+    ],
+  ])("rejects %s", async (baseUrl, message) => {
     const exit = await Effect.runPromiseExit(
-      createCodexClient(tokens, { baseUrl: "http://example.com" })
+      createCodexClient(tokens, { baseUrl })
     );
 
     expect(exit._tag).toBe("Failure");
 
     if (exit._tag === "Failure") {
-      expect(exit.cause.toString()).toContain(
-        "Base URL must use HTTPS unless it is localhost"
-      );
-    }
-  });
-
-  test("rejects unsupported loopback URL schemes", async () => {
-    const exit = await Effect.runPromiseExit(
-      createCodexClient(tokens, { baseUrl: "ftp://localhost" })
-    );
-
-    expect(exit._tag).toBe("Failure");
-
-    if (exit._tag === "Failure") {
-      expect(exit.cause.toString()).toContain(
-        "Base URL must use HTTP or HTTPS"
-      );
+      expect(exit.cause.toString()).toContain(message);
     }
   });
 
@@ -109,48 +113,6 @@ describe("createCodexClient", () => {
     );
 
     expect(calls).toEqual(["http://localhost:8787/wham/usage"]);
-  });
-
-  test("rejects base URLs that include credentials", async () => {
-    const exit = await Effect.runPromiseExit(
-      createCodexClient(tokens, { baseUrl: "https://user:pass@example.com" })
-    );
-
-    expect(exit._tag).toBe("Failure");
-
-    if (exit._tag === "Failure") {
-      expect(exit.cause.toString()).toContain(
-        "Base URL must not include credentials"
-      );
-    }
-  });
-
-  test("rejects base URLs that include query strings", async () => {
-    const exit = await Effect.runPromiseExit(
-      createCodexClient(tokens, { baseUrl: "https://example.com?query=value" })
-    );
-
-    expect(exit._tag).toBe("Failure");
-
-    if (exit._tag === "Failure") {
-      expect(exit.cause.toString()).toContain(
-        "Base URL must not include a query string or fragment"
-      );
-    }
-  });
-
-  test("rejects base URLs that include fragments", async () => {
-    const exit = await Effect.runPromiseExit(
-      createCodexClient(tokens, { baseUrl: "https://example.com#fragment" })
-    );
-
-    expect(exit._tag).toBe("Failure");
-
-    if (exit._tag === "Failure") {
-      expect(exit.cause.toString()).toContain(
-        "Base URL must not include a query string or fragment"
-      );
-    }
   });
 
   test("only appends backend-api for exact ChatGPT hostnames", async () => {
@@ -197,36 +159,6 @@ describe("createCodexClient", () => {
     );
 
     expect(calls).toEqual(["https://chatgpt.com/backend-api/wham/usage"]);
-  });
-
-  test("rejects unexpected ChatGPT base URL paths", async () => {
-    const exit = await Effect.runPromiseExit(
-      createCodexClient(tokens, { baseUrl: "https://chatgpt.com/foo" })
-    );
-
-    expect(exit._tag).toBe("Failure");
-
-    if (exit._tag === "Failure") {
-      expect(exit.cause.toString()).toContain(
-        "ChatGPT base URL path must be /backend-api or omitted"
-      );
-    }
-  });
-
-  test("rejects ChatGPT paths that only prefix backend-api", async () => {
-    const exit = await Effect.runPromiseExit(
-      createCodexClient(tokens, {
-        baseUrl: "https://chatgpt.com/backend-api-v2",
-      })
-    );
-
-    expect(exit._tag).toBe("Failure");
-
-    if (exit._tag === "Failure") {
-      expect(exit.cause.toString()).toContain(
-        "ChatGPT base URL path must be /backend-api or omitted"
-      );
-    }
   });
 
   test("rejects malformed nested rate limit windows", async () => {
