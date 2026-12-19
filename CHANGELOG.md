@@ -1,5 +1,11 @@
 # @mynameistito/codex-usage
 
+## 2.0.2
+
+### Patch Changes
+
+- 022abad: Update the CLI runtime to Effect 4.2.1 and fix asynchronous release verification.
+
 ## 2.0.1
 
 ### Patch Changes
