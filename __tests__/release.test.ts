@@ -24,10 +24,10 @@ describe("release helpers", () => {
     );
   });
 
-  test("does not stage after an npm view error", () => {
+  test("does not stage after an npm view error", async () => {
     const calls: string[][] = [];
 
-    expect(
+    await expect(
       runNpmRelease(
         async (command, args) => {
           await Promise.resolve();

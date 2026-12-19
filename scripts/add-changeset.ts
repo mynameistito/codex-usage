@@ -144,7 +144,7 @@ const assertChangesetsCliInstalled = (
     console.error('Missing dependency: "@changesets/cli"');
     console.error('Install it with: bun add -d "@changesets/cli"');
 
-    return process.exit(1);
+    process.exit(1);
   }
 
   const requireFromProject = createRequire(
@@ -157,7 +157,7 @@ const assertChangesetsCliInstalled = (
     console.error('Dependency "@changesets/cli" is declared but not installed');
     console.error("Run: bun install");
 
-    return process.exit(1);
+    process.exit(1);
   }
 };
 
@@ -196,9 +196,11 @@ const createChangesetFile = (changesetDir: string, content: string) => {
 
       return filename;
     } catch (error) {
-      if (
-        !(error instanceof Error && "code" in error && error.code === "EEXIST")
-      ) {
+      if (!(
+        error instanceof Error &&
+        "code" in error &&
+        error.code === "EEXIST"
+      )) {
         throw error;
       }
     }
