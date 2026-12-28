@@ -49,12 +49,12 @@
     "eslint-plugin-tsdoc": "^0.5.4",
     "knip": "^6.56.2",
     "lefthook": "^2.3.3",
-    "oxfmt": "^0.83.0",
+    "oxfmt": "^0.84.0",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.1.2000",
     "tsdown": "^0.23.11",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "ultracite": "8.3.2"
+    "ultracite": "8.4.2"
   },
   "packageManager": "bun@1.5.0"
 }
